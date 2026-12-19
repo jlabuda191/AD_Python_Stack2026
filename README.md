@@ -22,10 +22,23 @@ Raporty z ankiet zwykle podają jeden odsetek „używa AI”. Sprawdzamy, *jak*
 
 Wyniki opisują respondentów ankiety (ochotnicza próba rekrutowana przez kanały Stack Overflow), a nie wszystkich programistów, i pokazują współwystępowanie, nie przyczyny.
 
+## Raport końcowy
+
+Całą pracę w skrócie (wstęp, czyszczenie, wizualizacje, analiza opisowa, wnioski) zawiera [`notebooks/00_raport_koncowy.ipynb`](notebooks/00_raport_koncowy.ipynb). Notatnik działa samodzielnie od surowych danych (Run All, ok. 1 minuty), a jego wersja do czytania to [`docs/index.html`](docs/index.html): spis treści z boku, kod zwinięty pod przyciskami „Kod”, wykresy powiększane kliknięciem.
+
+Po zmianach w raporcie HTML odświeżamy jednym poleceniem z katalogu repozytorium:
+
+```bash
+python raport/zbuduj_html.py --wykonaj   # uruchamia notatnik od zera i zapisuje docs/index.html
+```
+
+Znaczniki komórek (Jupyter Lab: panel Property Inspector; VS Code: polecenie „Add Cell Tag”) sterują wyglądem: `show` pokazuje kod od razu, `setup` zwija komórkę techniczną, `tab:<nazwa>` składa kolejne komórki w zakładki. Szablon strony to `raport/szablon.html`.
+
 ## Notatniki (czytać po kolei)
 
 | Notatnik | Część pracy | Zawartość |
 |---|---|---|
+| [00](notebooks/00_raport_koncowy.ipynb) | Raport końcowy | cała praca w skrócie; źródło `docs/index.html` |
 | [01](notebooks/01_analiza_2026.ipynb) | Wstęp | zbiór, źródło, pytania badawcze, zmienne |
 | [02](notebooks/02_walidacja_i_pierwsza_analiza.ipynb) | Czyszczenie | walidacja ze słownikiem, duplikaty, zakresy `WorkExp`, profil respondentów |
 | [03](notebooks/03_analiza_brakow_2026.ipynb) | Czyszczenie | struktura braków, pytania warunkowe, mechanizmy MCAR/MAR/MNAR |
