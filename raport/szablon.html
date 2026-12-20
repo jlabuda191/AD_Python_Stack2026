@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TYTUL}}</title>
+<meta name="claude:search" content="Raport z projektu analizy danych: jak respondenci ankiety Stack Overflow Developer Survey 2026 używają narzędzi AI w pracy i czy im ufają. Czyta się go jak artykuł naukowy z bocznym spisem treści, wykresami, tabelami i kodem Pythona zwijanym pod przyciskami. Eksport notatnika Jupyter do HTML, podobny do raportu R Markdown.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e8ec);--muted:light-dark(#5a6170,#a0a7b4);
+  --line:light-dark(#e3e6eb,#262c36);--soft:light-dark(#f5f7fa,#171b22);--side:light-dark(#0b2a4a,#0a1a2c);
+  --blue:light-dark(#0b4f8a,#7fb6e8);--red:light-dark(#c1121f,#ff7b84);--tint:light-dark(#eef4fa,#14202e);
+  --code:light-dark(#f6f8fa,#161b22);
+  --serif:"Literata",Georgia,"Times New Roman",serif;--sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 var(--serif);overflow-x:clip}
+a{color:var(--blue)}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+
+/* układ: boczny spis treści + treść */
+.side{position:fixed;inset:0 auto 0 0;width:300px;background:var(--side);color:#dce6f2;
+  display:flex;flex-direction:column;font-family:var(--sans);z-index:5}
+.side .marka{padding:28px 26px 18px;border-bottom:1px solid #ffffff1f}
+.side .marka b{display:block;font:600 19px/1.25 var(--serif);color:#fff}
+.side .marka span{display:block;margin-top:6px;font-size:13px;color:#9fb6cf}
+.side nav{overflow-y:auto;padding:14px 12px 20px;flex:1}
+.side ol{list-style:none;margin:0;padding:0}
+.side li a{display:flex;gap:10px;padding:6px 14px;border-radius:6px;color:#c4d3e4;text-decoration:none;font-size:14px;line-height:1.35}
+.side li.poz2 a{margin-top:8px;font-weight:600;color:#fff}
+.side li.poz3 a{padding-left:28px;font-size:13.5px}
+.side li a .nr{color:#7fa6cc;min-width:2.1em;font-variant-numeric:tabular-nums}
+.side li a:hover{background:#ffffff14}
+.side li a.akt{background:#ffffff1f;color:#fff}
+.side .narz{padding:14px 26px 22px;border-top:1px solid #ffffff1f;display:flex;gap:8px;flex-wrap:wrap}
+.side .narz button{font:500 13px var(--sans);color:#fff;background:#ffffff1a;border:1px solid #ffffff33;
+  border-radius:20px;padding:8px 14px;cursor:pointer;min-height:36px}
+.side .narz button:hover{background:#ffffff2e}
+main{margin-left:300px}
+.wrap{max-width:980px;margin:0 auto;padding:0 40px 80px}
+
+/* nagłówek */
+header.tytul{background:var(--side);color:#fff;padding:64px 0 56px}
+header.tytul .wrap{padding-bottom:0}
+header.tytul .przed{font:500 14px var(--sans);color:#9fc3e6;margin:0 0 14px}
+header.tytul h1{font:600 clamp(32px,4.4vw,48px)/1.08 var(--serif);margin:0 0 16px;letter-spacing:-.01em;max-width:22ch}
+header.tytul .pod{font-size:19px;color:#cfdced;margin:0 0 26px;max-width:46ch}
+header.tytul .autorzy{font:14px/1.6 var(--sans);color:#b7cbe0;display:flex;gap:6px 22px;flex-wrap:wrap}
+header.tytul .autorzy b{color:#fff;font-weight:600}
+
+/* streszczenie */
+.streszczenie{margin:-28px 0 8px;background:var(--bg);border:1px solid var(--line);border-radius:12px;
+  padding:26px 30px 10px;box-shadow:0 10px 30px #0b2a4a14;position:relative}
+.streszczenie>p:first-child{font:600 13px var(--sans);color:var(--red);margin:0 0 12px}
+.streszczenie ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 32px}
+.streszczenie li{padding:12px 0 14px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.55}
+.streszczenie li strong{display:block;font-size:17px;color:var(--blue);margin-bottom:4px;line-height:1.35}
+.notka{font:14px/1.6 var(--sans);color:var(--muted);margin:18px 0 0}
+.notka p{margin:0 0 6px}
+
+/* treść */
+.md h2{font:600 32px/1.15 var(--serif);margin:72px 0 18px;padding-top:28px;border-top:2px solid var(--ink)}
+.md h3{font:600 23px/1.25 var(--serif);margin:46px 0 12px;color:var(--ink)}
+.md h2 .nr,.md h3 .nr{color:var(--blue);margin-right:.5em;font-variant-numeric:tabular-nums}
+.md p,.md li{max-width:70ch}
+.md ul,.md ol{padding-left:1.3em}
+.md li{margin:4px 0}
+.md code,.streszczenie code{font:0.84em var(--mono);background:var(--code);padding:.1em .35em;border-radius:4px}
+.md strong{font-weight:600}
+p.wniosek{background:var(--tint);border-radius:10px;padding:16px 20px 16px 20px;max-width:none!important;position:relative}
+p.wniosek::before{content:"Co widać";display:block;font:600 12.5px var(--sans);color:var(--blue);margin-bottom:4px}
+
+table{border-collapse:collapse;font:14px/1.45 var(--sans);margin:14px 0 22px;width:100%}
+table.md th{text-align:left;font-weight:600;border-bottom:2px solid var(--ink);padding:8px 12px 8px 0;vertical-align:bottom}
+table.md td{border-bottom:1px solid var(--line);padding:8px 12px 8px 0;vertical-align:top}
+table.tbl{width:auto;min-width:50%;font-variant-numeric:tabular-nums}
+table.tbl caption{caption-side:top;text-align:left;font:600 14px var(--sans);color:var(--muted);padding-bottom:8px}
+table.tbl th,table.tbl td{padding:7px 14px;border-bottom:1px solid var(--line);text-align:right}
+table.tbl thead th{border-bottom:2px solid var(--ink);font-weight:600;vertical-align:bottom}
+table.tbl tbody th{text-align:left;font-weight:500}
+table.tbl td:last-child,table.tbl th:last-child{padding-right:4px}
+table.tbl tbody tr:hover{background:var(--soft)}
+table.tbl th.blank{border-bottom:2px solid var(--ink)}
+
+/* kod zwijany */
+.komorka,.tabset{margin:18px 0 26px}
+details.kod{margin:8px 0}
+details.kod summary{list-style:none;display:inline-flex;align-items:center;gap:6px;cursor:pointer;
+  font:500 13px var(--sans);color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:5px 12px 5px 10px;
+  user-select:none;min-height:32px}
+details.kod summary::-webkit-details-marker{display:none}
+details.kod summary::before{content:"";width:0;height:0;border-left:5px solid currentColor;border-top:4px solid transparent;
+  border-bottom:4px solid transparent;transition:transform .15s}
+details.kod[open] summary::before{transform:rotate(90deg)}
+details.kod summary:hover{color:var(--blue);border-color:var(--blue)}
+details.kod summary:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+details.kod pre{margin:8px 0 0;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:16px 18px;
+  font:13.5px/1.55 var(--mono)}
+pre.konsola{background:transparent;border-left:3px solid var(--line);padding:6px 14px;font:13.5px/1.55 var(--mono);color:var(--muted);margin:10px 0}
+figure{margin:14px 0;background:#fff;border-radius:10px;padding:8px;border:1px solid var(--line)}
+figure img{display:block;max-width:100%;height:auto;margin:0 auto;cursor:zoom-in}
+.wynik{margin:6px 0}
+
+/* zakładki */
+.tabset [role=tablist]{display:flex;gap:4px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tabset [role=tab]{font:500 14px var(--sans);background:none;border:0;border-bottom:3px solid transparent;
+  padding:10px 16px;color:var(--muted);cursor:pointer;min-height:44px}
+.tabset [role=tab][aria-selected=true]{color:var(--blue);border-bottom-color:var(--blue)}
+
+/* składnia */
+.k,.kn,.kc,.kd,.ow{color:light-dark(#8f1d6a,#ff9bd4)}
+.s,.s1,.s2,.sa,.sd,.si,.se{color:light-dark(#0a6b3c,#8fdca9)}
+.c,.c1,.cm{color:light-dark(#6a737d,#8b949e);font-style:italic}
+.mi,.mf,.m{color:light-dark(#b35900,#ffb86b)}
+.nb,.bp{color:light-dark(#0b4f8a,#7fb6e8)}
+.nf,.nc{color:light-dark(#5a32a3,#c3a6ff)}
+
+/* powiększenie wykresu */
+.lupa{position:fixed;inset:0;background:#0b1320e6;display:flex;align-items:center;justify-content:center;z-index:20;
+  padding:20px;cursor:zoom-out}
+.lupa img{max-width:100%;max-height:100%;background:#fff;border-radius:8px}
+
+footer{font:13px/1.6 var(--sans);color:var(--muted);border-top:1px solid var(--line);margin-top:64px;padding-top:18px}
+
+/* telefony i wąskie okna */
+.menu{display:none}
+@media (max-width:1000px){
+  .side{position:static;width:auto}
+  .side nav,.side .narz{display:none}
+  .side.open nav,.side.open .narz{display:block}
+  .side .narz{display:none}.side.open .narz{display:flex}
+  .side .marka{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px}
+  .side .marka span{display:none}
+  .menu{display:block;font:500 14px var(--sans);color:#fff;background:#ffffff1a;border:1px solid #ffffff33;border-radius:20px;padding:8px 14px;min-height:40px}
+  main{margin-left:0}
+  .wrap{padding:0 18px 60px}
+  header.tytul{padding:40px 0 48px}
+  .streszczenie ul{grid-template-columns:minmax(0,1fr)}
+  .streszczenie{padding:20px 18px 6px}
+  .md h2{font-size:27px}
+}
+@media (max-width:600px){body{font-size:16px}table{font-size:13px}}
+@media print{.side{display:none}main{margin:0}details.kod{display:none}header.tytul{color:#000;background:none}}
+</style>
+</head>
+<body>
+<aside class="side" id="side">
+  <div class="marka"><div><b>AI w pracy programistów</b><span>Stack Overflow Developer Survey 2026</span></div>
+    <button class="menu" id="menu" aria-expanded="false" aria-controls="side">Spis treści</button></div>
+  <nav aria-label="Spis treści"><ol>{{SPIS}}</ol></nav>
+  <div class="narz">
+    <button id="pokaz">Pokaż cały kod</button>
+    <button id="ukryj">Zwiń cały kod</button>
+  </div>
+</aside>
+<main>
+  <header class="tytul"><div class="wrap">
+    <p class="przed">{{PRZEDMIOT}}</p>
+    <h1>{{TYTUL}}</h1>
+    <p class="pod">{{PODTYTUL}}</p>
+    <div class="autorzy"><span><b>Autorki:</b> {{AUTORZY}}</span><span><b>Data:</b> {{DATA}}</span></div>
+  </div></header>
+  <div class="wrap">
+    <section class="streszczenie">{{STRESZCZENIE}}</section>
+    <div class="notka">{{NOTKA}}</div>
+    {{TRESC}}
+    <footer>Dane: Stack Overflow Developer Survey 2026 (ODbL 1.0 / DbCL 1.0). Raport wygenerowany z notatnika Jupyter <code>notebooks/00_raport_koncowy.ipynb</code> skryptem <code>raport/zbuduj_html.py</code>.</footer>
+  </div>
+</main>
+<script>
+{
+  const kody = () => document.querySelectorAll("details.kod");
+  document.getElementById("pokaz").addEventListener("click", () => kody().forEach(d => d.open = true));
+  document.getElementById("ukryj").addEventListener("click", () => kody().forEach(d => d.open = false));
+
+  const side = document.getElementById("side"), menu = document.getElementById("menu");
+  menu.addEventListener("click", () => {
+    const open = side.classList.toggle("open");
+    menu.setAttribute("aria-expanded", open);
+  });
+  side.querySelectorAll("nav a").forEach(a => a.addEventListener("click", () => {
+    side.classList.remove("open"); menu.setAttribute("aria-expanded", false);
+  }));
+
+  document.querySelectorAll(".tabset").forEach(ts => {
+    const tabs = ts.querySelectorAll("[role=tab]"), panels = ts.querySelectorAll(".panel");
+    tabs.forEach(t => t.addEventListener("click", () => {
+      tabs.forEach(x => x.setAttribute("aria-selected", x === t));
+      panels.forEach((p, i) => p.hidden = String(i) !== t.dataset.i);
+    }));
+  });
+
+  document.querySelectorAll("figure img").forEach(img => img.addEventListener("click", () => {
+    const lupa = document.createElement("div");
+    lupa.className = "lupa";
+    const duzy = document.createElement("img");
+    duzy.src = img.src; duzy.alt = img.alt;
+    lupa.append(duzy);
+    lupa.addEventListener("click", () => lupa.remove());
+    document.body.append(lupa);
+  }));
+  document.addEventListener("keydown", e => { if (e.key === "Escape") document.querySelector(".lupa")?.remove(); });
+
+  const linki = [...document.querySelectorAll(".side nav a")];
+  const cele = linki.map(a => document.getElementById(a.hash.slice(1)));
+  const obs = new IntersectionObserver(wpisy => {
+    wpisy.forEach(w => {
+      if (!w.isIntersecting) return;
+      linki.forEach(a => a.classList.toggle("akt", a.hash.slice(1) === w.target.id));
+    });
+  }, { rootMargin: "0px 0px -75% 0px" });
+  cele.forEach(c => c && obs.observe(c));
+}
+</script>
+</body>
+</html>
